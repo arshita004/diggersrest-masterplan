@@ -272,7 +272,7 @@ body.spin #exitClean{display:none!important}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="data.js?v=8"></script>
+<script src="data.js?v=9"></script>
 <script>
 (function(){
 'use strict';
@@ -720,6 +720,72 @@ function makeContext(ctxImg){
   const t = new THREE.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
 
+/* ---------- v3.3: License Road along lots 140-151, from the plan's road linework (grey) ----------
+   Measured out from the lot boundary: footpath 0-1.56 m, nature strip to the kerb (4.85-5.45 m), then a 1.55 m strip at road
+   level up to the painted lines at 7.0, 7.3 and 7.75 m (the plan draws a bicycle symbol at its ends; where it stops, the kerb
+   runs at 7.0-7.75 m). Also the two junctions into the estate (kerb returns and splitter islands), one crossover apron per lot,
+   and the eastbound lane past lot 151 into the slip lane for Vineyard Road. Positions from the plan; finishes illustrative. */
+const LIC = D.license ? (() => { const B = D.license.B, cum = [0];
+  for(let i = 1; i < B.length; i++) cum.push(cum[i-1] + Math.hypot(B[i][0]-B[i-1][0], B[i][1]-B[i-1][1]));
+  const seg = t => { let i = 0; while(i < B.length-2 && t > cum[i+1]) i++; return i; };
+  const nrmOf = i => { const a = B[i], b = B[i+1], L = cum[i+1]-cum[i]; return [(b[1]-a[1])/L, -(b[0]-a[0])/L]; };       // unit normal towards the road
+  // the point t metres along the boundary (from lot 140's west corner) and d metres out from it
+  const at = (t, d) => { const i = seg(t), a = B[i], b = B[i+1], s = (t-cum[i])/(cum[i+1]-cum[i]), n = nrmOf(i); return [a[0]+(b[0]-a[0])*s + n[0]*d, a[1]+(b[1]-a[1])*s + n[1]*d]; };
+  // a line d metres out, from t0 to t1, mitred at the boundary's corners (lots 149-151 are on a curve)
+  const off = (t0, t1, d) => { const out = [at(t0, d)];
+    for(let i = 1; i < B.length-1; i++){ if(cum[i] <= t0 || cum[i] >= t1) continue; const a = nrmOf(i-1), b = nrmOf(i); let mx = a[0]+b[0], mz = a[1]+b[1]; const L = Math.hypot(mx, mz); mx /= L; mz /= L; const c = mx*b[0]+mz*b[1]; out.push([B[i][0]+mx/c*d, B[i][1]+mz/c*d]); }
+    out.push(at(t1, d)); return out; };
+  const toT = p => { let best = null; for(let i = 0; i < B.length-1; i++){ const a = B[i], b = B[i+1], L = cum[i+1]-cum[i], u = [(b[0]-a[0])/L, (b[1]-a[1])/L], s = Math.max(0, Math.min(L, (p[0]-a[0])*u[0]+(p[1]-a[1])*u[1])), e = Math.hypot(p[0]-a[0]-u[0]*s, p[1]-a[1]-u[1]*s); if(!best || e < best[0]) best = [e, cum[i]+s]; } return best; };
+  // each lot's plan crossover on License Road, as t
+  const xs = []; D.lots.forEach(l => lotXos(l).forEach(x => { if(x.internal >= .5) return; const r = toT(x.p); if(r[0] < .5) xs.push(r[1]); }));
+  const inBand = t => D.license.bands.some(([a, b]) => t > a && t < b);
+  return Object.assign({at, off, toT, xs, inBand, end: cum[cum.length-1]}, D.license);
+})() : null;
+function licenseRoad(grp, grassT){
+  if(!LIC) return; const Y = .06, mats = {}, V = p => new THREE.Vector2(p[0], -p[1]);
+  const mat = c => mats[c] || (mats[c] = c === 'grass' ? lam(0xffffff, {map:grassT, depthWrite:false}) : lam(c, {depthWrite:false}));
+  const add = (polys, c, ord) => { if(!polys.length) return; const g = new THREE.ShapeGeometry(polys.map(p => new THREE.Shape(p.map(V))), 1).rotateX(-Math.PI/2);
+    const m = new THREE.Mesh(g, mat(c)); m.position.y = Y; m.renderOrder = ord; m.receiveShadow = true; grp.add(m); };
+  const {at, off, xs, inBand, end, bands, mouths, junctions, slip} = LIC, r = .775, A = (pts) => pts.map(([t, d]) => at(t, d));
+  const ASPH = '#5f666b', KERB = '#d2d0c7', FOOT = '#c4c1b8', CONC = '#d9d6cc', LINE = '#f2f1ea';
+  const strip = (t0, t1, d0, d1) => off(t0, t1, d0).concat(off(t0, t1, d1).reverse());
+  const runs = []; let s0 = 4.7; mouths.forEach(([a, b]) => { runs.push([s0, a]); s0 = b; }); runs.push([s0, end]);      // the frontage outside the junction mouths
+  const kerbRuns = []; runs.forEach(([a, b]) => { let s = a; bands.filter(([p, q]) => q > a && p < b).forEach(([p, q]) => { if(p > s) kerbRuns.push([s, p]); s = q; }); if(b > s) kerbRuns.push([s, b]); });
+  // a polyline offset sideways (side +1: towards the road, as for the boundary), and a ribbon w wide from it
+  const nrm = (p, q) => { const dx = q[0]-p[0], dz = q[1]-p[1], L = Math.hypot(dx, dz) || 1; return [dz/L, -dx/L]; };
+  const shift = (pts, o) => pts.map((p, i) => { const a = i ? nrm(pts[i-1], p) : null, b = i < pts.length-1 ? nrm(p, pts[i+1]) : null; let m = a && b ? [a[0]+b[0], a[1]+b[1]] : (a || b); const L = Math.hypot(m[0], m[1]); m = [m[0]/L, m[1]/L]; const c = a && b ? Math.max(.5, m[0]*b[0]+m[1]*b[1]) : 1; return [p[0]+m[0]/c*o, p[1]+m[1]/c*o]; });
+  const ribbon = (pts, w, side) => pts.concat(shift(pts, w*side).reverse());
+  const cap = (tc, dc, rr, a0, a1, n) => { const out = []; for(let k = 0; k <= n; k++){ const a = a0 + (a1-a0)*k/n; out.push([tc + rr*Math.cos(a), dc + rr*Math.sin(a)]); } return out; };
+  // nature strip: boundary to the kerb, and the corners of each junction mouth
+  add(runs.map(([a, b]) => strip(a, b, 0, 7.0)).concat(mouths.map(([a, b]) => strip(a, b, 0, 7.75))), 'grass', 1.12);
+  // footpath (0.05-1.56 m), ending at the kerb returns as drawn
+  add(LIC.foot.map(([a0, a1, b0, b1]) => off(a0, b0, .05).concat(off(a1, b1, 1.56).reverse())), FOOT, 1.16);
+  // crossovers: a 9 m box across the footpath, the driveway across the nature strip (5.9 m widening to 7.1 m) and the layback in the kerb
+  add(xs.map(tc => { const kb = inBand(tc) ? 4.85 : 7.0, kl = kb + .6;
+    return A([[tc-4.5,.05],[tc+4.5,.05],[tc+4.5,1.56],[tc+2.95,1.56],[tc+3.6,kb],[tc+3.6,kl],[tc-3.6,kl],[tc-3.6,kb],[tc-2.95,1.56],[tc-4.5,1.56]]); }), CONC, 1.18);
+  // road surface: the 1.55 m strip (rounded ends), the edge of the carriageway, the two junctions, and the lane past lot 151 into the slip lane
+  const asph = bands.map(([a, b]) => off(a+r, b-r, 5.45).concat(A(cap(b-r, 6.225, r, -Math.PI/2, Math.PI/2, 10)).slice(1, -1), off(a+r, b-r, 7.0).reverse(), A(cap(a+r, 6.225, r, Math.PI/2, 3*Math.PI/2, 10)).slice(1, -1)));
+  runs.forEach(([a, b]) => asph.push(strip(a, b, 7.0, 9.5)));
+  junctions.forEach(j => { const L0 = j.lipL[j.lipL.length-1][0], R0 = j.lipR[j.lipR.length-1][0]; asph.push(A(j.lipL.concat([[L0, 9.5], [R0, 9.5]], j.lipR.slice().reverse()))); });
+  const lip = off(415, 426.2, 7.62).concat(slip); asph.push(ribbon(lip, 4.5, 1));
+  add(asph, ASPH, 1.2);
+  // kerbs: along the strip and round its ends, where it stops (7.0-7.75 m), the junction returns and the slip lane
+  const kerbs = bands.map(([a, b]) => strip(a+r, b-r, 4.85, 5.45));
+  bands.forEach(([a, b]) => [[b-r, -Math.PI/2, Math.PI/2], [a+r, Math.PI/2, 3*Math.PI/2]].forEach(([tc, a0, a1]) => kerbs.push(A(cap(tc, 6.225, r+.6, a0, a1, 10).concat(cap(tc, 6.225, r, a1, a0, 10))))));
+  kerbRuns.forEach(([a, b]) => { const e = Math.min(b, 419.8); if(e > a) kerbs.push(strip(a, e, 7.0, 7.75)); if(b > 419.8) kerbs.push(strip(Math.max(a, 419.8), b, 7.0, 7.62)); });
+  junctions.forEach(j => { kerbs.push(ribbon(A(j.lipL), .6, 1)); kerbs.push(ribbon(A(j.lipR), .6, -1)); });
+  kerbs.push(ribbon(off(419.8, 426.2, 7.62).concat(slip), .6, -1));
+  add(kerbs, KERB, 1.25);
+  // splitter islands in the junction mouths (1 m wide, rounded ends)
+  add(junctions.map(j => { const [ta, tb, d0, d1] = j.island, tc = (ta+tb)/2, rr = (tb-ta)/2; return A(cap(tc, d1, rr, 0, Math.PI, 8).concat(cap(tc, d0, rr, Math.PI, 2*Math.PI, 8))); }), CONC, 1.28);
+  // painted lines along the strip, as drawn
+  add([].concat(...bands.map(([a, b]) => [7.0, 7.3, 7.75].map(d => strip(a+r, b-r, d-.06, d+.06)))), LINE, 1.3);
+}
+// trees for the License Road nature strip (lots 140-151): every 12 m, 3.2 m out from the boundary, kept off crossovers and junctions (illustrative)
+function licenseTrees(R){ const out = []; if(!LIC) return out;
+  for(let t = 8; t < LIC.end - 2; t += 12){ if(LIC.xs.some(c => Math.abs(t-c) < 7) || LIC.mouths.some(([a, b]) => t > a-4 && t < b+4)) continue; const p = LIC.at(t, 3.2); out.push([p[0], p[1], .75+R()*.18, 0, -1]); }
+  return out; }
+
 // Roads outside the estate as real geometry (flat ribbons, discs and dashes just above the ground) instead of paint on the
 // ground image: their edges and markings stay sharp at any zoom and don't shimmer. Roads that run off the plan continue on.
 function contextRoads(ctxImg){
@@ -897,6 +963,7 @@ function estateRoads(){
   // (the plan's gutter lines are left out: traced with steps, they drew a wobbly grey line inside the kerb)
   lines(D.marks, .15, '#f2f1ea', 1.4);
   dashed(D.centrelines || [], .18, 3, 9, '#f4f3ee', 1.4);
+  licenseRoad(grp, grassT);                                          // v3.3: License Road frontage
   return grp;
 }
 
@@ -1266,6 +1333,7 @@ function buildDressing(){
       for(let d = (40 - run % 40) % 40; d < len; d += 40){ const x0 = a[0]+tx*d, z0 = a[1]+tz*d;
         for(const sg of [1, -1]){ const x = x0 - tz*sg*1.0, z = z0 + tx*sg*1.0, c = cls(x, z); if(c === STRIP || c === PATH){ if(side) INST.lights.push([x, z, Math.atan2(-tx*sg, tz*sg)]); side ^= 1; break; } } }
       run += len; } });
+  licenseTrees(R).forEach(q => INST.trees.push(q));                  // v3.3: License Road nature strip
   // reserve: scattered trees, denser at the edges
   const RV = D.reserves.main.poly, rxs = RV.map(p=>p[0]), rzs = RV.map(p=>p[1]), RC = centroid(RV);   // RC: the reserve label (57.6 x 9 m) is kept clear of trees
   for(let i=0, made=0; i<900 && made<70; i++){ const x = Math.min(...rxs)+R()*(Math.max(...rxs)-Math.min(...rxs)), z = Math.min(...rzs)+R()*(Math.max(...rzs)-Math.min(...rzs));
@@ -1432,14 +1500,15 @@ function streetView(){
   const s = nearestSpot(controls.target.x, controls.target.z); standAt(s[0], s[1], s[0]+f.x, s[1]+f.z);
 }
 // no street light pole within 1.6 m of the line from the eye to the building (poles close to the eye fill the view)
-const LIC_D = 10.5;                                                // metres out from the lot boundary: the middle of License Road's service lane
+const LIC_D = 10.5;                                                // metres out from the lot boundary: in License Road's eastbound lane (7.75-12.2 m)
 const viewClear = (s, t) => !INST.lights.some(q => Math.hypot(q[0]-s[0], q[1]-s[1]) < 30 && segDist(q[0], q[1], s, t) < 1.6);
 // a lot from the street: across the road from the middle of its main frontage, looking at the building
 function lotStreetView(p){
   const pl = p.plan, om = (pl.off.s0+pl.off.s1)/2, bc = pl.P(om, pl.b.t0+2);                 // look at the office front
   // v2.9: lots that front only License Road are seen from License Road in front of the office (the estate's roads are behind them)
-  if(pl.g.internal < .5){ const o = pl.P(om, pl.r.t0);
-    for(const d of [LIC_D, LIC_D+2, LIC_D-2]) for(const du of [0, 4, -4, 8, -8]){ const s = [o[0]-pl.v[0]*d+pl.u[0]*du, o[1]-pl.v[1]*d+pl.u[1]*du];
+  // v3.3: measured from the lot boundary on License Road (the layout frame's edge can sit up to 5 m inside it, which put the eye on the verge)
+  if(pl.g.internal < .5){ const o = pl.P(om, pl.r.t0), tO = LIC ? LIC.toT(o) : null;
+    for(const d of [LIC_D, LIC_D+2, LIC_D-2]) for(const du of [0, 4, -4, 8, -8]){ const s = tO && tO[0] < 12 ? LIC.at(Math.max(0, Math.min(LIC.end, tO[1]+du)), d) : [o[0]-pl.v[0]*d+pl.u[0]*du, o[1]-pl.v[1]*d+pl.u[1]*du];
       if(!lots.some(q => inPoly(s[0], s[1], q.poly)) && viewClear(s, bc)) return standAt(s[0], s[1], bc[0], bc[1]); } }
   // first choice: straight out from the office across the road in front of it, standing on the far side of the road
   { const o = pl.P(om, pl.r.t0), run = []; for(let d = .5; d <= 40; d += .5){ const x = o[0]-pl.v[0]*d, z = o[1]-pl.v[1]*d; if(roadClear(x, z) >= .8) run.push([x, z]); else if(run.length) break; }
