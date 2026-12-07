@@ -141,7 +141,8 @@ body.noacc #legend .ac{display:none}
 #sort{background:transparent;border:0;color:var(--ink);font-size:9.35px;font-weight:500;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;padding:2px}
 #list{flex:1 0 auto;padding:0 8px 6px}
 .stagehead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:10px 6px 5px;border-bottom:1px solid var(--ink);margin-top:4px}
-.stagehead b{font-weight:600;font-size:12.1px;letter-spacing:-.005em}
+.stagehead b{font-weight:600;font-size:12.1px;letter-spacing:-.005em;display:inline-flex;align-items:center;gap:7px}
+.stagehead b i{width:10px;height:10px;border-radius:50%;flex:none}
 .stagehead span{font-size:8.8px;color:var(--muted);font-variant-numeric:tabular-nums}
 .row{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:6px;width:100%;background:transparent;border:0;border-bottom:1px solid #EEECEC;color:var(--ink);padding:7px 6px;text-align:left}
 .row:hover{background:var(--soft)}
@@ -194,13 +195,17 @@ body.spin #exitClean{display:none!important}
   #walkbar div{flex:1}
   #walkbar span{display:none}
   #walkbar button{padding:8px 10px}
-  /* v3.4: the Land/Built switch sits at the top right of the view on phones (moved there by script), not in the scrolling toolbar */
-  #stage>.group.seg{position:absolute;top:10px;right:10px;z-index:3;padding:3px}
-  #stage>.group.seg button{padding:9px 15px;font-size:11.5px;font-weight:600}
-  body.clean #stage>.group.seg,body.planning #stage>.group.seg{display:none}
+  /* v3.4-3.5: on phones the Land/Built and Status/Stages switches sit at the top right of the view (moved there by script), not in the scrolling toolbar */
+  #topctl{position:absolute;top:10px;right:10px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+  #topctl .group{padding:3px}
+  #topctl .group button{padding:9px 15px;font-size:11.5px;font-weight:600}
+  body.clean #topctl,body.planning #topctl #gBld,body.planning:has(#sheet.on) #topctl{display:none}
+  #planKey{left:12px;top:10px} #planKey b{line-height:40px}       /* the heading level with the Status/Stages switch, the notes below both */
+  /* the toolbar still scrolls sideways: fade its right edge while there is more to see */
+  .dock.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),#0000)}
 }
 @media (max-width:370px){
-  #stage>.group.seg{top:68px}                                   /* below the title block where both will not fit side by side */
+  #topctl{top:68px}                                             /* below the title block where both will not fit side by side */
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -225,7 +230,7 @@ body.spin #exitClean{display:none!important}
         <button type="button" id="tWalk">Street view</button>
         <button type="button" id="tPlan">Site plan</button>
       </div>
-      <div class="group seg" role="group" aria-label="Show the land or the buildings">
+      <div class="group seg" id="gBld" role="group" aria-label="Show the land or the buildings">
         <button type="button" id="sLand" aria-pressed="false">Land</button>
         <button type="button" id="sBuilt" aria-pressed="true">Built</button>
       </div>
@@ -487,7 +492,7 @@ function chip(host, key, label, n, sw, set, kind){
   host.appendChild(b);
 }
 ['available','held','sold'].forEach(k => chip($('#fStatus'), k, STATUS[k], lots.filter(p=>p.status===k).length, COL[k], st.status, 'status'));
-[1,2,3,4,5].forEach(k => chip($('#fStage'), k, 'Stage '+k, lots.filter(p=>p.stage===k).length, null, st.stage, 'stage'));
+[1,2,3,4,5].forEach(k => chip($('#fStage'), k, 'Stage '+k, lots.filter(p=>p.stage===k).length, STG[k], st.stage, 'stage'));
 $('#priceNote').textContent = `Price list: $${fmt(D.pricePerM2)} per m² on every lot. Prices are shown for available lots.`;
 $('#sort').onclick = () => { st.sort = st.sort==='id' ? 'size' : 'id'; $('#sort').textContent = st.sort==='id' ? 'Sort by size' : 'Sort by lot number'; drawList(); };
 $('#clear').onclick = () => { st.status.clear(); st.stage.clear(); document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false')); refresh(); };
@@ -499,10 +504,10 @@ function drawList(){
   [1,2,3,4,5].forEach(sg => { const ls = shown.filter(p => p.stage === sg); if(!ls.length) return;
     const h = document.createElement('div'); h.className = 'stagehead'; h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3');
     const av = ls.filter(p => p.status === 'available').length;
-    h.innerHTML = `<b>Stage ${sg}</b><span>${ls.length} lot${ls.length > 1 ? 's' : ''} · ${av} available</span>`; host.appendChild(h);
+    h.innerHTML = `<b><i style="background:${STG[sg]}"></i>Stage ${sg}</b><span>${ls.length} lot${ls.length > 1 ? 's' : ''} · ${av} available</span>`; host.appendChild(h);
   ls.forEach(p => {
     const r = document.createElement('button'); r.type='button'; r.className='row'+(st.sel===p?' sel':''); r.dataset.id=p.id;
-    r.innerHTML = `<b>Lot ${p.id}</b><span class="a"><i style="background:${COL[p.status]}"></i>${fmt(p.area)} m²</span><span class="t">${p.status==='available' ? money(p.price) : STATUS[p.status]}</span>`;
+    r.innerHTML = `<b>Lot ${p.id}</b><span class="a"><i style="background:${st.stg ? STG[p.stage] : COL[p.status]}"></i>${fmt(p.area)} m²</span><span class="t">${p.status==='available' ? money(p.price) : STATUS[p.status]}</span>`;
     r.onclick = () => select(p, true);
     host.appendChild(r);
   }); });
@@ -1710,19 +1715,24 @@ function toggle(id, key, fn, always){ $(id).onclick = () => { st[key] = !st[key]
 function setBld(v){ st.bld = v; $('#sLand').setAttribute('aria-pressed', !v); $('#sBuilt').setAttribute('aria-pressed', v); document.body.classList.toggle('nobld', !v); if(gl3d && scene){ placeLabels(); paint(); } track('layer', {layer:'bld', on:v}); }
 $('#tPlan').onclick = () => planMode(!document.body.classList.contains('planning'));
 $('#sLand').onclick = () => setBld(false); $('#sBuilt').onclick = () => setBld(true);
-// v3.4: on phones (820 px and narrower) the Land/Built switch moves out of the scrolling toolbar to the top right of the view
-(() => { const seg = document.querySelector('.group.seg'), dock = document.querySelector('.dock'), first = dock.firstElementChild, mq = matchMedia('(max-width:820px)');
-  const place = () => { if(mq.matches){ if(seg.parentNode !== $('#stage')) $('#stage').appendChild(seg); } else if(seg.parentNode !== dock) first.after(seg); };
+// v3.4-3.5: on phones (820 px and narrower) the Land/Built and Status/Stages switches move out of the scrolling toolbar to the top right of the view
+(() => { const seg = $('#gBld'), dock = document.querySelector('.dock'), first = dock.firstElementChild, mq = matchMedia('(max-width:820px)');
+  const top = document.createElement('div'); top.id = 'topctl';
+  const col = document.createElement('div'); col.className = 'group seg'; col.id = 'gCol'; col.setAttribute('role', 'group'); col.setAttribute('aria-label', 'Colour the lots by status or by stage');
+  const place = () => { if(mq.matches){ if(top.parentNode !== $('#stage')){ $('#stage').appendChild(top); top.append(seg, col); col.append($('#tSta'), $('#tStg')); } }
+    else if(top.parentNode){ first.after(seg); $('#tLab').before($('#tSta'), $('#tStg')); top.remove(); } };
   // in street view the bar across the top takes that space: sit 8 px under it, whatever height it wraps to
-  const wb = $('#walkbar'), fit = () => { seg.style.top = mq.matches && wb.offsetParent ? (wb.offsetTop + wb.offsetHeight + 8) + 'px' : ''; };
+  const wb = $('#walkbar'), fit = () => { top.style.top = mq.matches && wb.offsetParent ? (wb.offsetTop + wb.offsetHeight + 8) + 'px' : ''; };
+  const more = () => dock.classList.toggle('more', mq.matches && dock.scrollLeft + dock.clientWidth < dock.scrollWidth - 4);
   if(window.ResizeObserver) new ResizeObserver(fit).observe(wb); new MutationObserver(fit).observe(document.body, {attributes:true, attributeFilter:['class']});
-  place(); fit(); const on = () => { place(); fit(); }; addEventListener('resize', on); if(mq.addEventListener) mq.addEventListener('change', on); else mq.addListener(on); })();
+  dock.addEventListener('scroll', more, {passive:true});
+  const on = () => { place(); fit(); more(); }; on(); addEventListener('resize', on); if(mq.addEventListener) mq.addEventListener('change', on); else mq.addListener(on); })();
 function colourBy(mode){
   st.sta = mode === 'status'; st.stg = mode === 'stage';
   $('#tSta').setAttribute('aria-pressed', st.sta); $('#tStg').setAttribute('aria-pressed', st.stg);
   document.body.classList.toggle('nostatus', !st.sta); document.body.classList.toggle('stgview', st.stg);
   if(gl3d && scene){ lots.forEach(l => { if(!l.label) return; const s = pinSprite(String(l.id), lotCol(l), 9.5); labGroup.remove(l.label); l.label.material.map.dispose(); l.label.material.dispose(); l.label = s; labGroup.add(s); }); placeLabels(); paint(); }
-  drawPlan(); track('layer', {layer:'colour', by:mode || 'none'});
+  drawPlan(); drawList(); track('layer', {layer:'colour', by:mode || 'none'});
 }
 $('#tSta').onclick = () => colourBy(st.sta ? null : 'status');
 $('#tStg').onclick = () => colourBy(st.stg ? null : 'stage');
@@ -1740,7 +1750,7 @@ drawList();
 function after(){
   /* #spin: slow turntable with no interface, for embedding as a teaser */
   if(location.hash === '#spin'){ document.body.classList.add('spin'); clean(true); if(gl3d && scene){ controls.enabled = false; controls.autoRotate = !reduced; controls.autoRotateSpeed = .5; } }
-  if(!gl3d || !scene){ canvas.style.display='none'; $('#nogl').style.display='grid'; document.querySelector('.dock').style.display='none'; document.querySelector('.group.seg').style.display='none'; $('#compass').style.display='none'; $('#hint').style.display='none'; $("#legend").style.display="none"; }
+  if(!gl3d || !scene){ canvas.style.display='none'; $('#nogl').style.display='grid'; document.querySelector('.dock').style.display='none'; $('#gBld').style.display='none'; if($('#topctl')) $('#topctl').style.display='none'; $('#compass').style.display='none'; $('#hint').style.display='none'; $("#legend").style.display="none"; }
   const m = location.hash.match(/^#lot-(\d+)$/); if(m && byId(+m[1])) select(byId(+m[1]), true);
 }
 if(gl3d){ loadImg(D.rasters.estate.file).then(img => { estImgRef = img; return build(); }).then(after, e => { gl3d = false; console.error(e); scene = null; after(); }); }
