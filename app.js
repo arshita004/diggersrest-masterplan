@@ -1112,9 +1112,7 @@
       syncRailSelection(null);
       return;
     }
-    const subj = encodeURIComponent(`Diggers Rest Business Park, Lot ${p.id}`),
-      isHeldOrSold = p.status === "held" || p.status === "sold",
-      copyActions = `<button type="button" class="btn" id="copy">Copy lot summary</button>${framed ? "" : '<button type="button" class="btn" id="link">Copy link</button>'}`;
+    const detailCopyActions = `${framed ? "" : '<button type="button" class="btn" id="link">Copy link</button>'}<button type="button" class="btn" id="copy">Copy lot summary</button>`;
     d.innerHTML = `<div class="head"><h3>Lot ${p.id}</h3><div class="big">${fmt(p.area)} m²</div></div>
     <span class="pill" style="background:${COL[p.status]}">${STATUS[p.status]}</span>
     <dl>
@@ -1129,20 +1127,12 @@ ${p.status === "available" ? `<dt>Price</dt><dd>${money(p.price)}</dd><dt>Rate</
       .join(", ")}</dd>
 <dt>Size rank</dt><dd>${ord(p.rank)} largest of ${lots.length}</dd>
     </dl>
-    ${isHeldOrSold ? `<div class="acts detail-copy-actions">${framed ? "" : '<button type="button" class="btn" id="link">Copy link</button>'}<button type="button" class="btn" id="copy">Copy lot summary</button></div>` : ""}
+    <div class="acts detail-copy-actions">${detailCopyActions}</div>
     <div class="note">${p.status === "available" ? "Price as per the price list. Confirm price, GST and availability with the sales team. " : ""}Area as per the plan; boundary lengths are approximate. Subject to survey. The building shown is illustrative.</div>
-    <div class="acts"><a class="btn pri" id="call" href="tel:1300762532">Call 1300 762 532</a>${isHeldOrSold ? "" : `<a class="btn" id="mail" href="mailto:info@punvec.com.au?subject=${subj}">Email info@punvec.com.au</a>`}</div>
-    ${enquiryForm(p)}
-    ${isHeldOrSold ? "" : `<div class="acts"><button type="button" class="btn" id="sv">Street view</button>${copyActions}<button type="button" class="btn" id="desel">Close</button></div>`}`;
+    <div class="acts"><a class="btn pri" id="call" href="tel:1300762532">Call 1300 762 532</a></div>
+    ${enquiryForm(p)}`;
     $("#call").onclick = () => track("enquire", { lot: p.id, via: "call" });
     $("#enquiryForm").onsubmit = (event) => sendEnquiry(event, p);
-    if (!isHeldOrSold) {
-      $("#desel").onclick = () => select(null);
-      $("#mail").onclick = () => track("enquire", { lot: p.id, via: "email" });
-      $("#sv").onclick = () => {
-        if (gl3d && scene) lotStreetView(p);
-      };
-    }
     $("#copy").onclick = (e) => {
       copy(summary(p), e.target, "Copy lot summary");
       track("copy_summary", { lot: p.id });
