@@ -1130,9 +1130,10 @@ ${p.status === "available" ? `<dt>Price</dt><dd>${money(p.price)}</dd><dt>Rate</
     <div class="acts detail-copy-actions">${detailCopyActions}</div>
     <div class="note">${p.status === "available" ? "Price as per the price list. Confirm price, GST and availability with the sales team. " : ""}Area as per the plan; boundary lengths are approximate. Subject to survey. The building shown is illustrative.</div>
     <div class="acts"><a class="btn pri" id="call" href="tel:1300762532">Call 1300 762 532</a></div>
-    ${enquiryForm(p)}`;
+    ${p.status === "sold" ? "" : enquiryForm(p)}`;
     $("#call").onclick = () => track("enquire", { lot: p.id, via: "call" });
-    $("#enquiryForm").onsubmit = (event) => sendEnquiry(event, p);
+    const form = $("#enquiryForm");
+    if (form) form.onsubmit = (event) => sendEnquiry(event, p);
     $("#copy").onclick = (e) => {
       copy(summary(p), e.target, "Copy lot summary");
       track("copy_summary", { lot: p.id });
