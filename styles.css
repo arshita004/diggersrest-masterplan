@@ -128,16 +128,27 @@ a {
   text-transform: uppercase;
 }
 .site-header__draft {
-  display: inline-block;
+  display: grid;
+  flex: 0 0 auto;
+  width: 226px;
+  height: 60px;
   padding: 5px 14px;
+  place-items: center;
   color: #941f0d;
-  background: #fff0eb;
-  border: 2px solid #f15a2c;
-  border-radius: 100px;
-  box-shadow: 0 3px 12px #f15a2c26;
-  font-size: 14px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      #fff7f3,
+      #fff7f3 10px,
+      #ffede5 10px,
+      #ffede5 20px
+    );
+  border: 3px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #f15a2c2e;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   line-height: 1.1;
   text-transform: uppercase;
 }
@@ -1076,7 +1087,7 @@ body.spin #exitClean {
 @media (max-width: 820px) {
   .site-header {
     gap: 10px;
-    min-height: 84px;
+    min-height: 68px;
     padding: 7px 10px;
   }
   .site-header__identity {
@@ -1088,24 +1099,15 @@ body.spin #exitClean {
   .site-header__logo {
     width: 150px;
   }
-  .site-header__details {
-    position: absolute;
-    top: calc(100% + 1px);
-    right: 0;
-    display: block;
-    padding: 0;
-    border: 0;
-  }
-  .site-header__meta {
-    display: block;
-  }
-  .site-header__region,
-  .site-header address {
-    display: none;
-  }
   .site-header__draft {
-    padding: 3px 10px;
-    font-size: 11px;
+    width: 150px;
+    height: 52px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 22px;
+  }
+  .site-header__details {
+    display: none;
   }
   .site-header__partners {
     gap: 3px;
@@ -1461,15 +1463,13 @@ body.spin #exitClean {
     width: 155px;
   }
   .site-header__details {
-    top: 50%;
-    right: -76px;
-    padding: 0;
-    border: 0;
-    transform: translateY(-50%);
+    display: none;
   }
   .site-header__draft {
-    padding: 2px 8px;
-    font-size: 10px;
+    width: 155px;
+    height: 46px;
+    padding: 3px 9px;
+    font-size: 19px;
   }
   .site-header address {
     max-width: 145px;
@@ -1531,6 +1531,11 @@ body.spin #exitClean {
   .site-header__logo {
     width: 180px;
   }
+  .site-header__draft {
+    width: 180px;
+    height: 50px;
+    font-size: 22px;
+  }
   .site-header__details {
     padding-left: 14px;
   }
@@ -1558,11 +1563,17 @@ body.spin #exitClean {
 @media (max-width: 520px) {
   .site-header {
     gap: 8px;
-    min-height: 84px;
+    min-height: 70px;
     padding: 7px 8px;
   }
   .site-header__logo {
     width: 138px;
+  }
+  .site-header__draft {
+    width: 138px;
+    height: 48px;
+    padding: 3px 8px;
+    font-size: 20px;
   }
   .site-header address {
     max-width: 145px;
