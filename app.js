@@ -734,7 +734,7 @@
       peek = 52,
       mid = railLandscapeMq.matches
         ? clamp(h * 0.42, 112, 150)
-        : clamp(h * 0.46, 210, 370),
+        : clamp(h * 0.4, 190, 330),
       full = Math.max(mid, Math.min(h * 0.78, h - 72));
     return { peek, mid, full };
   };
@@ -764,13 +764,19 @@
           : "Expand lot information",
     );
     if (scrollTarget) {
-      requestAnimationFrame(() => {
+      const scrollRail = () => {
+        if (scrollTarget === "detail" && !st.sel) return;
         const top =
           scrollTarget === "detail"
-            ? Math.max(0, $("#detailSec").offsetTop - railHandle.offsetHeight)
+            ? Math.max(
+                0,
+                $("#detailSec").offsetTop - railHandle.offsetHeight - 14,
+              )
             : 0;
         rail.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
-      });
+      };
+      requestAnimationFrame(scrollRail);
+      if (scrollTarget === "detail" && !reduced) setTimeout(scrollRail, 380);
     }
   }
   function syncRail() {
