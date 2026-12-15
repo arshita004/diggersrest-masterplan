@@ -801,7 +801,8 @@
   }
   function syncRailSelection(p) {
     if (!railMq.matches) return;
-    setRailState(p ? "full" : "mid", p ? "detail" : "top");
+    const next = p && railState === "full" ? "full" : "mid";
+    setRailState(next, p ? "detail" : "top");
   }
   railHandle.addEventListener("pointerdown", (event) => {
     if (!railMq.matches || event.button !== 0) return;
