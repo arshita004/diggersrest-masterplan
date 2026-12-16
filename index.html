@@ -4,37 +4,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#FFFFFF" />
-    <title>Diggers Rest Business Park 3D Masterplan</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta
+      name="description"
+      content="Diggers Rest Business Park. Explore the interactive masterplan or register your interest."
+    />
+    <title>Diggers Rest Business Park</title>
+    <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=11" />
+    <link rel="preload" href="assets/diggers-rest-hero.webp" as="image" />
+    <link rel="stylesheet" href="home.css?v=5" />
   </head>
   <body>
     <header class="site-header">
       <div class="site-header__identity">
-        <h1 class="vh">Diggers Rest Business Park</h1>
-        <span class="site-header__draft" role="status">Draft</span>
+        <a class="site-header__draft" href="index.html" aria-label="Go to homepage">Draft</a>
         <div class="site-header__details">
-          <div class="site-header__meta">
-            <span class="site-header__region"
-              >Punvec · Melbourne's north-west</span
-            >
-          </div>
+          <span class="site-header__region">Punvec · Melbourne's north-west</span>
           <address>
             140 Diggers Rest-Coimadai Road,<br />Diggers Rest VIC
           </address>
         </div>
       </div>
 
-      <div
-        class="site-header__partners"
-        aria-label="Project by Punvec and Melwa"
-      >
+      <div class="site-header__partners" aria-label="Project by Punvec and Melwa">
         <span>Project by</span>
         <div class="site-header__partner-logos">
           <img
@@ -46,7 +44,7 @@
           />
           <img
             class="site-header__melwa"
-            src="assets/melwa.svg?v=2"
+            src="assets/melwa.svg?v=3"
             alt="Melwa"
             width="124"
             height="32"
@@ -55,170 +53,120 @@
       </div>
     </header>
 
-    <div id="app">
-      <main id="stage">
-        <canvas
-          id="scene"
-          aria-label="Interactive 3D model of Diggers Rest Business Park. Use the lot list to select lots by keyboard."
-        ></canvas>
-        <div id="nogl">
-          This device could not start 3D graphics. The lot list still works, and
-          the model will load in a current version of Chrome, Safari or Edge.
-        </div>
-        <div id="plan2d" aria-label="Site plan">
-          <svg
-            id="planSvg"
-            role="img"
-            aria-label="Site plan of Diggers Rest Business Park, lots coloured by status or stage"
-          ></svg>
-          <div id="sheet"></div>
-        </div>
-        <div class="dock">
-          <div class="group" role="group" aria-label="Camera view">
-            <button type="button" data-view="overview">Overview</button>
-            <button type="button" data-view="top">Plan view</button>
-            <button type="button" data-view="south">From the south</button>
-            <button type="button" id="tWalk">Street view</button>
-            <button type="button" id="tPlan">Site plan</button>
-          </div>
-          <div
-            class="group seg"
-            id="gBld"
-            role="group"
-            aria-label="Show the land or the buildings"
+    <main class="landing" id="main">
+      <div class="landing__shade" aria-hidden="true"></div>
+      <div class="landing__content">
+        <p class="landing__address">
+          140 Diggers Rest–Coimadai Road, Diggers Rest VIC 3427
+          <span>Now selling</span>
+        </p>
+        <h1>
+          Space to build.
+          <span>Room to grow.</span>
+        </h1>
+        <p class="landing__intro">
+          46 industrial lots from 1,040 to 4,567 m² in Melbourne's growing
+          north-west—ready for your business's next move.
+        </p>
+        <div class="landing__actions">
+          <a class="landing-button landing-button--primary" href="masterplan.html">
+            Explore the masterplan
+          </a>
+          <button
+            class="landing-button landing-button--secondary"
+            id="openEnquiry"
+            type="button"
           >
-            <button type="button" id="sLand" aria-pressed="false">Land</button>
-            <button type="button" id="sBuilt" aria-pressed="true">Built</button>
-          </div>
-          <div class="group" role="group" aria-label="Layers">
-            <button type="button" id="tSta" aria-pressed="true">Status</button>
-            <button type="button" id="tStg" aria-pressed="false">Stages</button>
-            <button type="button" id="tLab" aria-pressed="true">Labels</button>
-            <button type="button" id="tDim" aria-pressed="true">Lengths</button>
-            <button type="button" id="tAcc" aria-pressed="true">Access</button>
-            <button type="button" id="tClean">Clean view</button>
-          </div>
+            Register your interest
+          </button>
         </div>
-        <div id="legend">
-          <span class="st"><i style="background: var(--av)"></i>Available</span
-          ><span class="st"><i style="background: var(--held)"></i>Held</span
-          ><span class="st"><i style="background: var(--sold)"></i>Sold</span
-          ><span class="sg"><i style="background: var(--s1)"></i>Stage 1</span
-          ><span class="sg"><i style="background: var(--s2)"></i>Stage 2</span
-          ><span class="sg"><i style="background: var(--s3)"></i>Stage 3</span
-          ><span class="sg"><i style="background: var(--s4)"></i>Stage 4</span
-          ><span class="sg"><i style="background: var(--s5)"></i>Stage 5</span
-          ><span class="ac"><i class="acF"></i>Road frontage</span
-          ><span class="ac"
-            ><svg
-              class="acX"
-              viewBox="-3 -3 6 6"
-              width="12"
-              height="12"
-              aria-hidden="true"
-            >
-              <path
-                d="M0 -2.6L2 -.4H.75V2.6H-.75V-.4H-2Z"
-                fill="#fff"
-                stroke="#1d2427"
-                stroke-width=".7"
-                stroke-linejoin="round"
-              /></svg
-            >Entry (crossover on the plan)</span
-          ><span id="illus" role="note">Buildings are illustrative only</span>
-        </div>
-        <button
-          type="button"
-          id="legendToggle"
-          aria-controls="legend"
-          aria-expanded="false"
-          aria-label="Show map legend"
-        >
-          <svg
-            class="legend-toggle__info"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 10.5v6M12 7.5h.01" />
-          </svg>
-          <svg
-            class="legend-toggle__close"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path d="m7 7 10 10M17 7 7 17" />
-          </svg>
-        </button>
-        <div id="hint">Drag to rotate, scroll to zoom, right-drag to pan</div>
-        <div id="compass" title="North">
-          <svg viewBox="-30 -30 60 60" id="needle" aria-hidden="true">
-            <polygon points="0,-22 7,4 0,0 -7,4" fill="#F15A2C" />
-            <polygon points="0,22 7,4 0,0 -7,4" fill="#E0DEDE" />
-          </svg>
-        </div>
-        <div id="walkbar" role="status">
-          <div>
-            <b>Street view</b
-            ><span
-              >Drag to look around. Click a ring on the road to move, or a
-              building to see its lot.</span
-            ><em>Buildings, cars and planting are illustrative.</em>
-          </div>
-          <button type="button" id="walkExit">Back to masterplan</button>
-        </div>
-        <div id="tip"></div>
-        <button type="button" id="exitClean">Exit clean view</button>
-      </main>
+      </div>
 
-      <aside id="rail" aria-label="Lots">
-        <button
-          type="button"
-          id="railHandle"
-          aria-expanded="false"
-          aria-label="Expand lot information"
-        >
+      <footer class="landing-stats" aria-label="Development highlights">
+        <div class="landing-stat">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="3" y="3" width="17" height="17" rx="2"></rect>
+            <rect x="28" y="3" width="17" height="17" rx="2"></rect>
+            <rect x="3" y="28" width="17" height="17" rx="2"></rect>
+            <rect x="28" y="28" width="17" height="17" rx="2"></rect>
+          </svg>
+          <p><strong>46 lots</strong><span>In the park</span></p>
+        </div>
+        <div class="landing-stat">
+          <svg viewBox="0 0 56 48" aria-hidden="true">
+            <path d="M5 10h46M5 10V3m46 7V3M5 18v25h46V18M15 18v10m10-10v6m10-6v10m10-10v6"></path>
+          </svg>
+          <p><strong>1,040–4,567 m²</strong><span>Lot sizes</span></p>
+        </div>
+        <div class="landing-stat">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="20"></circle>
+            <path d="m14 24 7 7 14-16"></path>
+          </svg>
+          <p><strong>19 lots</strong><span>Currently available</span></p>
+        </div>
+      </footer>
+    </main>
+
+    <dialog class="enquiry-dialog" id="enquiryDialog" aria-labelledby="enquiryTitle">
+      <div class="enquiry-dialog__panel">
+        <button class="dialog-close" id="closeEnquiry" type="button" aria-label="Close enquiry form">
+          <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
         </button>
-        <div class="brandbar">
-          <b>46 industrial lots, 1,040 to 4,567&nbsp;m².</b>
-        </div>
-        <div class="stats">
-          <div><b id="sCount">46</b><span>Lots</span></div>
-          <div><b id="sArea">0</b><span>Square metres</span></div>
-          <div><b id="sAv">0</b><span>Available</span></div>
-        </div>
-        <div class="sec">
-          <h2>Status</h2>
-          <div class="chips" id="fStatus"></div>
-          <div class="note" id="priceNote"></div>
-        </div>
-        <div class="sec">
-          <h2>Stage</h2>
-          <div class="chips" id="fStage"></div>
-        </div>
-        <div class="sec" id="detailSec" style="display: none">
-          <div id="detail"></div>
-        </div>
-        <div id="listhead">
-          <h2>Lots by stage</h2>
-          <button type="button" id="sort">Sort by size</button>
-        </div>
-        <div id="list"></div>
-        <div id="empty">
-          No lots match those filters.
-          <button type="button" class="btn" id="clear">Clear filters</button>
-        </div>
-        <div id="foot">
-          © 2026 Diggers Rest Business Park | Masterplan by Brandsuncover
-        </div>
-      </aside>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+        <div class="dialog-heading">
+          <p>Register your interest</p>
+          <h2 id="enquiryTitle">Start a conversation.</h2>
+          <span>Complete the form and the project team will get back to you.</span>
+        </div>
+
+        <form
+          class="enquiry-form"
+          id="interestForm"
+          action="https://api.web3forms.com/submit"
+          method="post"
+        >
+          <div class="form-grid">
+            <label class="field">
+              <span>Name *</span>
+              <input name="name" type="text" autocomplete="name" maxlength="100" required />
+            </label>
+            <label class="field">
+              <span>Contact number *</span>
+              <input name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="8" maxlength="30" required />
+            </label>
+            <label class="field field--wide">
+              <span>Email *</span>
+              <input name="email" type="email" autocomplete="email" maxlength="254" required />
+            </label>
+            <fieldset class="choice-field field--wide">
+              <legend>Buy or lease *</legend>
+              <div>
+                <label><input name="buy_or_lease" type="radio" value="Buy" required /><span>Buy</span></label>
+                <label><input name="buy_or_lease" type="radio" value="Lease" required /><span>Lease</span></label>
+              </div>
+            </fieldset>
+            <label class="field field--wide">
+              <span>Message <small>Optional</small></span>
+              <textarea name="customer_message" rows="4" maxlength="2000"></textarea>
+            </label>
+          </div>
+
+          <label class="botcheck" aria-hidden="true">
+            Leave this field empty
+            <input name="botcheck" type="checkbox" tabindex="-1" autocomplete="off" />
+          </label>
+
+          <button class="submit-button" type="submit">
+            Submit enquiry <span aria-hidden="true">↗</span>
+          </button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </dialog>
+
     <script src="config.js?v=4"></script>
-    <script src="data.js?v=9"></script>
-    <script src="app.js?v=10"></script>
+    <script src="home.js?v=5"></script>
   </body>
 </html>

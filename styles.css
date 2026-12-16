@@ -150,7 +150,16 @@ a {
   font-weight: 700;
   letter-spacing: 0.2em;
   line-height: 1.1;
+  text-decoration: none !important;
   text-transform: uppercase;
+  cursor: pointer;
+}
+
+.site-header__draft:hover,
+.site-header__draft:focus,
+.site-header__draft:visited,
+.site-header__draft:active {
+  text-decoration: none !important;
 }
 .site-header address {
   margin-top: 7px;
