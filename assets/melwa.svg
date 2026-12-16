@@ -1,7 +1,7 @@
 <svg width="124" height="32" viewBox="0 0 124 32" fill="none" xmlns="http://www.w3.org/2000/svg">
 <style>
-  #melwa-art path:nth-child(-n+2) { fill: #FF5A00; }
-  #melwa-art path:nth-child(n+3) { fill: #1C1B1B; }
+  #melwa-art path:nth-child(-n+2) { fill: #F90000; }
+  #melwa-art path:nth-child(n+3) { fill: #000000; }
 </style>
 <g id="melwa-art" clip-path="url(#clip0_3_186)">
 <path d="M0 31.0582V0.564493C0 0.0623791 0.6045 -0.189979 0.955833 0.166444L16.2828 15.6019L10.5917 21.3333C9.89158 22.0383 9.49892 22.9957 9.49892 23.9921V31.9999H0.932583C0.415917 31.9999 0 31.5785 0 31.0608V31.0582Z" fill="#4F4E4E"/>
