@@ -215,7 +215,7 @@ a {
 .landing__content {
   position: relative;
   z-index: 1;
-  width: min(100%, 1220px);
+  width: min(100%, 1100px);
   margin-inline: auto;
   padding: 12px 0 clamp(30px, 4vh, 48px);
   text-align: center;
@@ -242,22 +242,25 @@ a {
 
 .landing h1 {
   margin: clamp(24px, 3.2vh, 38px) 0 0;
-  font-size: clamp(58px, 6.4vw, 92px);
+  font-size: clamp(46px, 4.7vw, 68px);
   font-weight: 400;
-  letter-spacing: -0.065em;
-  line-height: 0.93;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
 }
 
 .landing h1 span {
   display: block;
+  margin-top: 0.12em;
   color: #f5ad8f;
+  font-size: 0.82em;
+  line-height: 1.02;
 }
 
 .landing__intro {
-  max-width: 980px;
+  max-width: 880px;
   margin: clamp(22px, 2.8vh, 32px) auto 0;
   color: rgba(255, 255, 255, 0.94);
-  font-size: clamp(16px, 1.35vw, 21px);
+  font-size: clamp(15px, 1.2vw, 18px);
   line-height: 1.5;
 }
 
@@ -699,7 +702,7 @@ a {
 
   .landing h1 {
     margin-top: 24px;
-    font-size: clamp(46px, 13vw, 62px);
+    font-size: clamp(36px, 10vw, 46px);
   }
 
   .landing__intro {
@@ -796,7 +799,7 @@ a {
   }
 
   .landing h1 {
-    font-size: clamp(45px, 14vw, 58px);
+    font-size: clamp(34px, 9.5vw, 42px);
   }
 
   .landing-stat {
@@ -820,7 +823,7 @@ a {
 
   .landing h1 {
     margin-top: 18px;
-    font-size: clamp(54px, 6vw, 76px);
+    font-size: clamp(44px, 4.4vw, 62px);
   }
 
   .landing__intro {
